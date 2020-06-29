@@ -122,7 +122,7 @@ Add new test cases to wallet_tests to verify
 
 Create multiple PRs, maybe one for each RPC.
 
-|RPC | Inputs| Description |
+|RPC | Inputs| Changes |
 |---|----|----|
 getnewaddress | label and address_type | add new input colorid. use it in EncodeDestination|
 getaccountaddress | account | add new input colorid. use it in EncodeDestination and GetLabelDestination|
@@ -135,10 +135,10 @@ getunconfirmedbalance | | output is similar to getbalance. but only mempool bala
 movecmd | |DEPRECATED in bitcoin. Can be removed|
 sendfrom| |DEPRECATED in bitcoin. Can be removed|
 addmultisigaddress | nrequired, keys, label, address_type | add new input colorid. use it in EncodeDestination|
-ListReceived | - | Add colorid to the output. Now address, account, amount, confirmations, label and txids are reported)|
+ListReceived |  | Add colorid to the output. Now address, account, amount, confirmations, label and txids are reported)|
 listreceivedbyaddress | |No change. Test that when the address is coloured address it can return the correct balance|
 listreceivedbylabel| |No change. Test that when the address is coloured address it can return the correct balance|
-listtransactions| add color id to the output|
+listtransactions| | add color id to the output|
 listaccounts | |expand the output to list all tokens in all accounts|
 lockunspent | |test with coloured outputs|
 listlockunspent| |test with coloured outputs|

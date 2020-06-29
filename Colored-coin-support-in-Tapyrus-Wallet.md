@@ -16,7 +16,7 @@ Compilation will be a challenge in this PR. Although I say a few classes will be
 
 ## PR2 - Decode scripts and identify coloured coins belonging to the wallet
 
-Changes done to isMine(), ExtractDestination() and DecodeDestination() should be included in this PR. Since these depend on the implementation of Solver function the results are expected to be valid. Extending these is not complex. But new unit tests are needed to verify that addresses/scripts with colorid and without colorid are identified correctly.
+Changes done to isMine(), ExtractDestination(), EncodeDestination() and DecodeDestination() should be included in this PR. They all should be able to process colorid in the script/address. Ectract colorid from script/address and create script/address using colorid. New unit tests are needed to verify addresses/scripts with colorid and without colorid.
 
 
 ## PR3 - Decode wallet transaction and store Token balance inside the wallet
@@ -51,7 +51,7 @@ In case we are collecting all the balances, add it to the map:
 
 **_Unit tests:_**
 
-Outputs of all the affected functions should be tested using transactions with colorid and without colorid. Add tests to ensure the balance map has the correct entries and balances when there are default and coloured outputs from one transaction 
+Outputs of all the affected functions should be tested using transactions with colorid and without colorid. Add tests to ensure the balance map has the correct entries and balances when there are default and coloured outputs.
 
 
 
@@ -84,12 +84,20 @@ _**SendCoinsDialog::on_sendButton_clicked**_
 `-> SelectCoinsBnB or KnapsackSolver`
 
 Coin selection is done by the same algorithm in all cases. Class OutputGroup is used to store sets of selected coins. We can filter the coins by colorid while selecting to this group. Add ColorIdentifier to struct OutputGroup - add it as a new input to the constructors. In CWallet::GroupOutputs add colorid to each group
+- In any case coin selection needs to be colorId aware. All these RPCs have an address which is the scriptpubkey. It may have colorID and OP_COLOR. In case OP_COLOR is found, we need to check whether the wallet contains funds under that colorid. If not reject it. 
+- Token change output is simpler than TPC output - it is always *change = token input value - (total token output value)* as token are not paid as fee.
+- As coloured transactions need to pay fee in TPC, another input for TPC and output for TPC change should be added to all coloured coin transactions by the wallet. TPC input also goes through the same coin selection. 
+- IsDust check should not be done for Token change/output. 
 
-In any case coin selection needs to be colorId aware. All these RPCs have an address which is the scriptpubkey. It may have colorID and OP_COLOR. In case OP_COLOR is found, we need to check whether the wallet contains funds under that colorid. If not reject it. This validation can be done in CWallet::CreateTransaction.
-If a valid colorId is found it should be passed down to Wallet::SelectCoins. So add ColorIdentifier parameter to SendMoney, CWallet::FundTransaction,  CWallet::CreateTransaction,  Wallet::SelectCoins. In  Wallet::SelectCoins filter the inputs by colorid, this should be straight forward, just compare the colorid in the coin to that in the new parameter.
+All this need to be done in CWallet::CreateTransaction. 
+
+If a valid colorId is found it should be passed down to Wallet::SelectCoins. So add ColorIdentifier parameter to SendMoney, CWallet::FundTransaction,  CWallet::CreateTransaction,  Wallet::SelectCoins. In  Wallet::SelectCoins filter the inputs by colorid, just compare the colorid in the coin to that in the new parameter.
+
+
 
 **_Unit tests:_**
 
+1. Coin Selection test:
 Enhance coinselector_tests to test with colorid. add colorIdentifier parameter to all add_coin() calls. Add colorID to “tx.vout[nInput].scriptpubkey”
 
 bnb_search_test and knapsack_solver_test must be run for each of the token types. 
@@ -103,20 +111,23 @@ ColorIdList.pushback(/*type3*)
 for(auto &colorID : ColorIdList)
     …
 ```
-
+2. Create transaction test
+Add new test cases to wallet_tests to verify
+- Token creation - when input is TPC, output address is coloured. verify that a new TPC output for change is added and coloured coin output is present.
+- Token spend - when input is coloured, output address is coloured. verify that a new TPC input for fee is added, a new TPC output for change is added, and coloured coin output is present and coloured coin output for change is added if applicable.
+- Token burn - when input is coloured, output address is not coloured. verify that a new TPC input for fee is added, a new TPC output for change is added. In case of partial burn coloured coin output is present.
+ 
 
 ## Task 3: Balance reporting RPCs
 
 Create multiple PRs, maybe one for each RPC.
 
-|RPC | Description |
-|---|----|
-getnewaddress
-getaccountaddress
-getrawchangeaddress
-setlabel
-getaccount
-getaddressesbyaccount
+|RPC | Inputs| Description |
+|---|----|----|
+getnewaddress | label and address_type | add new input colorid. use it in EncodeDestination|
+getaccountaddress | account | add new input colorid. use it in EncodeDestination and GetLabelDestination|
+getrawchangeaddress | address_type | add new input colorid. use it in EncodeDestination|
+getaddressesbyaccount| account | add new input colorid. use it in EncodeDestination|
 sendtoaddress
 listaddressgroupings
 signmessage

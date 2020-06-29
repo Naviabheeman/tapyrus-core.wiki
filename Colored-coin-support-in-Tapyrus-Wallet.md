@@ -128,51 +128,27 @@ getnewaddress | label and address_type | add new input colorid. use it in Encode
 getaccountaddress | account | add new input colorid. use it in EncodeDestination and GetLabelDestination|
 getrawchangeaddress | address_type | add new input colorid. use it in EncodeDestination|
 getaddressesbyaccount| account | add new input colorid. use it in EncodeDestination|
-sendtoaddress
-listaddressgroupings
-signmessage
-getreceivedbyaddress
-getreceivedbylabel
-getbalance
-getunconfirmedbalance
-movecmd
-sendfrom
-sendmany
-addmultisigaddress
-ListReceived
-listreceivedbyaddress
-listreceivedbylabel
-listtransactions
-listaccounts
-listsinceblock
-gettransaction
-abandontransaction
-backupwallet
-keypoolrefill
-walletpassphrase
-walletpassphrasechange
-walletlock
-encryptwallet
-lockunspent
-listlockunspent
-settxfee
-getwalletinfo
-listwallets
-loadwallet
-createwallet
-unloadwallet
-resendwallettransactions
-listunspent
-fundrawtransaction
-signrawtransactionwithwallet
-bumpfee
-generate
-rescanblockchain
-getaddressinfo
-getaddressesbylabel
-listlabels
-sethdseed
-walletprocesspsbt
-walletcreatefundedpsbt
+sendtoaddress | |No Change. But test that when the address is coloured address, the token amount is validated and sent|
+signmessage | address and message | I think the address should not be coloured. add that check to address validation|
+getbalance | account | final output is not a single TPC balance but a list of pairs of available tokens & balances and TPC. update CWallet::GetBalance to return it|
+getunconfirmedbalance | | output is similar to getbalance. but only mempool balances are returned. update CWallet::GetUnconfirmedBalance| 
+movecmd | |DEPRECATED in bitcoin. Can be removed|
+sendfrom| |DEPRECATED in bitcoin. Can be removed|
+addmultisigaddress | nrequired, keys, label, address_type | add new input colorid. use it in EncodeDestination|
+ListReceived | - | Add colorid to the output. Now address, account, amount, confirmations, label and txids are reported)|
+listreceivedbyaddress | |No change. Test that when the address is coloured address it can return the correct balance|
+listreceivedbylabel| |No change. Test that when the address is coloured address it can return the correct balance|
+listtransactions| add color id to the output|
+listaccounts | |expand the output to list all tokens in all accounts|
+lockunspent | |test with coloured outputs|
+listlockunspent| |test with coloured outputs|
+getwalletinfo | |list the balances as a list  of token:balance pairs in each category|
+listunspent | | add colorid to the output. test that it works with coloured input addresses. |
+fundrawtransaction | | test with coloured scripts in trout |
+signrawtransactionwithwallet | | test with coloured scripts in scriptpubkey and redeem script|
+bumpfee | | test with coloured transactions|
+getaddressinfo | | add colorid to the output|
+walletprocesspsbt| | test with coloured transactions |
+walletcreatefundedpsbt| | test with coloured transactions |
 
  

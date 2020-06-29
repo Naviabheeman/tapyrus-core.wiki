@@ -120,7 +120,7 @@ Add new test cases to wallet_tests to verify
 
 ## Task 3: Balance reporting RPCs
 
-Create multiple PRs, maybe one for each RPC.
+Create multiple PRs grouping a few rpcs. Wallet RPCs can be tested using WalletTestingSetup. Other RPCs must be tested using python functional tests.  
 
 |RPC | Inputs| Changes |
 |---|----|----|
@@ -150,5 +150,14 @@ bumpfee | | test with coloured transactions|
 getaddressinfo | | add colorid to the output|
 walletprocesspsbt| | test with coloured transactions |
 walletcreatefundedpsbt| | test with coloured transactions |
+importmulti | | test with coloured scripts|
+getrawtransaction| | list colorid in the output|
+createrawtransaction| |test with coloured input toxins and coloured address outputs|
+decoderawtransaction | |  list colorid in the output|
+decodescript | | list colorid in the output|
+combinerawtransaction| | test with coloured transactions|
+signrawtransaction | |DEPRECATED. can be removed signrawtransactionwithwallet  or signrawtransactionwithkey  to be used|
+signrawtransactionwithkey | | test with coloured scripts in scriptpubkey and redeem script|
+testmempoolaccept| | test with coloured transactions|
 
  
